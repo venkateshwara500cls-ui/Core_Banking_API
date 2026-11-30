@@ -5,6 +5,7 @@ import com.corebanking.api.entity.Transaction;
 import com.corebanking.api.repository.AccountBalanceResponse;
 import com.corebanking.api.repository.AccountDetailProjection;
 import com.corebanking.api.repository.AccountRepository;
+import com.corebanking.api.repository.HighestBalanceResponse;
 import com.corebanking.api.repository.TransactionRepository;
 
 import org.springframework.stereotype.Service;
@@ -53,6 +54,10 @@ public class BankingService {
                 .orElseThrow(() -> new RuntimeException("Account not found: " + accountNo));
     }
 
+	public HighestBalanceResponse getHighestBalanceAccount() {
+		return accountRepository.findHighestBalanceAccounts()
+				.orElseThrow(() -> new RuntimeException("No accounts found"));
+	}
     @Transactional
     public String transferFunds(String fromAccNo, String toAccNo, BigDecimal amount) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {

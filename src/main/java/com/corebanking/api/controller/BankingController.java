@@ -80,4 +80,13 @@ public class BankingController {
         return bankingService.getMiniStatement(accountNo);
     }
     
+    @GetMapping("/highest-balance")
+    public ResponseEntity<?> getHighestBalanceAccount() {
+        try {
+            return ResponseEntity.ok(bankingService.getHighestBalanceAccount());
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(404).body(Map.of("error", e.getMessage()));
+        }
+    }
+    
 }

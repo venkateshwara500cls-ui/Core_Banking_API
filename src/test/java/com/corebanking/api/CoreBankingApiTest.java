@@ -70,5 +70,44 @@ public class CoreBankingApiTest {
             .body("fullName", notNullValue())
             .body("status", equalTo("ACTIVE"));
     }
+	
+	@Test
+    @Order(3)
+    @DisplayName("TC03 - Verify High-Value Accounts filter using Query Parameter")
+    void testGetHighValueAccounts() {
+        float minBalance = 50000.0f;
+
+        given()
+            .accept(ContentType.JSON)
+            .queryParam("minBalance", minBalance)      
+        .when()
+            .get("/high-value")                        
+        .then()
+            .log().ifValidationFails()
+            .statusCode(200)
+            .contentType(ContentType.JSON)
+            .body("size()", greaterThan(0))           
+            .body("balance", everyItem(greaterThanOrEqualTo(minBalance))) 
+            .body("$", everyItem(hasKey("ifscCode")))  
+            .body("$", everyItem(hasKey("fullName"))); 
+    }
+	
+	@Test
+    @Order(4)
+    @DisplayName("TC04 - Verify Highest Balance endpoint returns customer and branch name")
+    void testGetHighestBalanceAccount() {
+        given()
+            .accept(ContentType.JSON)
+        .when()
+            .get("/highest-balance")
+        .then()
+            .log().ifValidationFails()
+            .log().body()
+            .statusCode(200)
+            .contentType(ContentType.JSON)
+            .body("fullName", notNullValue())
+            .body("branchName", notNullValue())
+            .body("balance", greaterThan(0.0f));
+    }
    
 }

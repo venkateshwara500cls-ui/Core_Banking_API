@@ -66,4 +66,18 @@ public interface AccountRepository extends JpaRepository<Accounts, Long> {
             ORDER BY a.balance DESC
             """, nativeQuery = true)
     List<AccountDetailProjection> findHighValueActiveAccounts(@Param("minBalance") BigDecimal minBalance);
+    
+    @Query(value = """
+            SELECT c.full_name AS fullName,
+                   b.branch_name AS branchName,
+                   a.balance AS balance
+            FROM accounts a
+            INNER JOIN customers c ON a.customer_id = c.customer_id
+            INNER JOIN branches b ON a.branch_id = b.branch_id
+			   WHERE a.balance = (
+			        SELECT MAX(balance) FROM accounts
+            )
+            """, nativeQuery = true)
+    Optional<HighestBalanceResponse> findHighestBalanceAccounts();
+    
 }
