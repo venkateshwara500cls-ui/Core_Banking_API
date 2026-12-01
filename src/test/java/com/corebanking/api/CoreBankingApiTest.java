@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
@@ -109,5 +110,46 @@ public class CoreBankingApiTest {
             .body("branchName", notNullValue())
             .body("balance", greaterThan(0.0f));
     }
+	
+	@Test
+	@Order(5)
+    @DisplayName("TC05 - Positive: Fetch Account Holders & Balances by City ")
+	void testGetAccountsByCity() {
+		String inputCity = "Pune";
+
+     
+        Response response = given()
+            .accept(ContentType.JSON)
+            .pathParam("cityName", inputCity)
+        .when()
+            .get("/city/{cityName}")
+        .then()
+            .log().ifValidationFails()
+            .statusCode(200)
+            .contentType(ContentType.JSON)
+            .time(lessThan(2000L))
+            .body("size()", greaterThan(0))
+            .body("city", everyItem(equalToIgnoringCase(inputCity)))
+            .body("fullName", everyItem(notNullValue()))
+            .body("balance", everyItem(greaterThanOrEqualTo(0.0f)))
+            .extract().response();
+
+  
+        List<String> holderNames = response.jsonPath().getList("fullName", String.class);
+        List<Float> balances = response.jsonPath().getList("balance", Float.class);
+
+ 
+        System.out.println("=== Accounts in " + inputCity + " ===");
+        for (int i = 0; i < holderNames.size(); i++) {
+            System.out.println((i + 1) + ". " + holderNames.get(i) + " | Balance: ₹" + balances.get(i));
+        }
+     
+        Integer dbCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM accounts a INNER JOIN branches b ON a.branch_id = b.branch_id WHERE UPPER(b.city) = UPPER(?)",
+                Integer.class, inputCity);
+
+        assertEquals(dbCount, holderNames.size(), "API record count does not match MySQL DB count!");
+
+	}
    
 }
