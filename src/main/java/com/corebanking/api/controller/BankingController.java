@@ -65,6 +65,15 @@ public class BankingController {
 	}
     
     @GetMapping("/city/{city}")
+	public ResponseEntity<List<AccountDetailProjection>> getAccountsByCity(@PathVariable String city) {
+		List<AccountDetailProjection> accounts = bankingService.getAccountsByCity(city);
+		if (accounts.isEmpty()) {
+			return ResponseEntity.noContent().build();
+		}
+		return ResponseEntity.ok(accounts);
+	}
+    
+    @GetMapping("/city/{city}")
     public List<AccountDetailProjection> getAccountsByBranchCity(@PathVariable String city) {
         return bankingService.getAccountsByCity(city);
     }

@@ -80,4 +80,34 @@ public interface AccountRepository extends JpaRepository<Accounts, Long> {
             """, nativeQuery = true)
     Optional<HighestBalanceResponse> findHighestBalanceAccounts();
     
+    @Query(value = """
+            SELECT c.full_name AS fullName,
+                   a.account_no AS accountNo,
+                   a.account_type AS accountType,
+                   a.balance AS balance,
+                   b.branch_name AS branchName,
+                   b.ifsc_code AS ifscCode,
+                   b.city AS city
+            FROM accounts a
+            INNER JOIN customers c ON a.customer_id = c.customer_id
+            INNER JOIN branches b ON a.branch_id = b.branch_id
+            WHERE a.account_type = :accountType AND a.status = 'ACTIVE'
+            """, nativeQuery = true)
+    
+    List<AccountDetailProjection> findActiveAccountsByType(@Param("accountType") String accountType);
+    
+    
+    @Query(value = """
+            SELECT c.full_name AS fullName,
+                   a.balance AS balance,
+                   b.city AS city,
+                   b.branch_name AS branchName
+            FROM accounts a
+            INNER JOIN customers c ON a.customer_id = c.customer_id
+            INNER JOIN branches b ON a.branch_id = b.branch_id
+            WHERE UPPER(b.city) = UPPER(:city)
+            """, nativeQuery = true)
+    List<AccountDetailProjection> findAccountsByBranchCity1(@Param("city") String city);
+    
+    
 }

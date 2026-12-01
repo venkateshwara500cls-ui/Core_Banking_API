@@ -53,6 +53,10 @@ public class BankingService {
         return accountRepository.findByAccountNo(accountNo)
                 .orElseThrow(() -> new RuntimeException("Account not found: " + accountNo));
     }
+    
+	public List<AccountDetailProjection> getAccountsByBranchCity(String city) {
+		return accountRepository.findAccountsByBranchCity(city);
+	}
 
 	public HighestBalanceResponse getHighestBalanceAccount() {
 		return accountRepository.findHighestBalanceAccounts()
